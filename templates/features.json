@@ -1,0 +1,16 @@
+{
+  "project": "<project_id>",
+  "tasks": [
+    {
+      "id": "t-ejemplo",
+      "title": "Ejemplo de tarea bien escrita",
+      "status": "pendiente",
+      "acceptance": [
+        "Criterio verificable y concreto (ej: npm run build pasa sin errores)",
+        "La UI muestra el resultado esperado en el flujo principal"
+      ],
+      "assignee": "developer",
+      "notes": "Opcional: contexto extra o link a notas de exploración"
+    }
+  ]
+}
