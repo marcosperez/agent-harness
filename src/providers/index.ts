@@ -25,6 +25,8 @@ interface ChatOptions {
   baseUrl: string;
   apiKey: string;
   model: string;
+  /** Cuando config.noThink: apagar razonamiento explícito si el server lo soporta. */
+  noThink: boolean;
 }
 
 function mapToolResult(msg: ChatMessage): Record<string, unknown> {
@@ -37,7 +39,7 @@ function mapToolResult(msg: ChatMessage): Record<string, unknown> {
 }
 
 async function postChatCompletions(opts: ChatOptions): Promise<ChatMessage> {
-  const body = {
+  const body: Record<string, unknown> = {
     model: opts.model,
     messages: opts.messages.map((m) => {
       if (m.role === "tool") return mapToolResult(m);
@@ -62,6 +64,19 @@ async function postChatCompletions(opts: ChatOptions): Promise<ChatMessage> {
       : undefined,
     max_tokens: opts.maxTokens,
   };
+
+  if (opts.noThink) {
+    // 1) API nativa de Ollama para chat completions: think:false.
+    body.think = false;
+    // 2) Fallback genérico vLLM/dservidores qwen: sufijo soft-switch /no_think
+    //    en el último mensaje user (si el server no soporta think:false).
+    const lastUser = opts.messages.filter((m) => m.role === "user").pop();
+    const idx = opts.messages.lastIndexOf(lastUser ?? ({} as ChatMessage));
+    if (lastUser && idx >= 0) {
+      (body.messages as Record<string, unknown>[])[idx].content =
+        `${lastUser.content}\n/no_think`.trim();
+    }
+  }
 
   const res = await fetch(`${opts.baseUrl}/chat/completions`, {
     method: "POST",
@@ -131,6 +146,7 @@ export class OpenAICompatProvider implements Provider {
       baseUrl: this.opts.baseUrl,
       apiKey: this.opts.apiKey,
       model: this.opts.model,
+      noThink: config.noThink,
     });
   }
 }

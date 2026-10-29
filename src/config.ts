@@ -34,6 +34,10 @@ function num(key: string, def: number): number {
   const n = Number(process.env[key]);
   return Number.isFinite(n) && n > 0 ? n : def;
 }
+function bool(key: string, def: string): boolean {
+  const v = process.env[key];
+  return v === undefined ? def === "1" : v === "1";
+}
 
 export const config = {
   root: ROOT,
@@ -44,10 +48,12 @@ export const config = {
   apiKey: str("HARNESS_API_KEY"),
   model: str("HARNESS_MODEL", "qwen3:8b"),
   maxTokens: num("HARNESS_MAX_TOKENS", 2048),
+  // 1 = apagar el razonamiento del modelo (sufijo /no_think). Default: OFF.
+  noThink: bool("HARNESS_NO_THINK", "0"),
 
   // Límites generales
-  chiefMaxTurns: num("HARNESS_CHIEF_MAX_TURNS", 24),
-  subagentMaxTurns: num("HARNESS_SUBAGENT_MAX_TURNS", 16),
+  chiefMaxTurns: num("HARNESS_CHIEF_MAX_TURNS", 12),
+  subagentMaxTurns: num("HARNESS_SUBAGENT_MAX_TURNS", 10),
   bashTimeoutMs: num("HARNESS_BASH_TIMEOUT_MS", 120_000),
 
   // Gateway de seguridad
